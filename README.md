@@ -104,17 +104,7 @@ Without those variables the build uses ad-hoc signing (`-`). That is enough for 
 
 ### Publishing a GitHub release
 
-The built `.app`, `.pkg`, and `.dmg` are **not committed to git** (see `.gitignore`: `build/` is ignored). Publish them as GitHub Release assets instead, so the repository stays source-only and cloneable:
-
-```bash
-./build_pkg.sh
-cd build && shasum -a 256 NTFuse.pkg NTFuse.dmg > SHA256SUMS.txt && cd ..
-
-gh release create v1.1.0 \
-  build/NTFuse.pkg build/NTFuse.dmg build/SHA256SUMS.txt \
-  --title "NTFuse 1.1.0" \
-  --notes "Self-contained installer (ntfs-3g + fuse-t bundled, no Homebrew needed). Not yet notarized: right-click the .pkg and choose Open on first run, or see the README Gatekeeper note."
-```
+Release artifacts (`.app`, `.pkg`, `.dmg`) are never committed to git. Maintainers: follow [docs/RELEASING.md](docs/RELEASING.md) to tag a version and upload the artifacts as GitHub Release assets.
 
 ### Project structure
 
@@ -130,6 +120,7 @@ gh release create v1.1.0 \
 - `packaging/component.plist`: pkgbuild component configuration for the app bundle.
 - `packaging/scripts/postinstall`: root script that prepares fuse-t on the system and registers the app.
 - `licenses/` and `THIRD_PARTY_NOTICES.md`: license texts for the bundled third-party components.
+- `docs/RELEASING.md`: maintainer guide for tagging versions and publishing GitHub releases.
 
 ---
 
