@@ -1,0 +1,15 @@
+.DS_Store
+/build
+/.build
+# Local convenience symlink to the built app (build/ is ignored, so this
+# symlink would dangle on any other machine; never commit it)
+/NTFuse.app
+# Release artifacts belong on the GitHub Release page, not in git history
+*.pkg
+*.dmg
+/Packages
+xcuserdata/
+DerivedData/
+.swiftpm/configuration/registries.json
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+.netrc

@@ -1,0 +1,40 @@
+#!/bin/bash
+# NTFuse (.pkg) postinstall. Run by Installer as root after the
+# payload installs. Every path can be overridden via env for local
+# testing without touching the real system; defaults are the real paths.
+#
+# Installer arguments: $1 pkg, $2 target, $3 mountpoint, $4 root dir.
+
+APP_DEST="${NTFUSE_APP_DEST:-/Applications/NTFuse.app}"
+FUSE_T_DIR="${NTFUSE_FUSE_T_DIR:-/Library/Application Support/fuse-t}"
+LOCAL_LIB_DIR="${NTFUSE_LOCAL_LIB_DIR:-/usr/local/lib}"
+LOCAL_BIN_DIR="${NTFUSE_LOCAL_BIN_DIR:-/usr/local/bin}"
+
+log() { echo "[NTFuse postinstall] $*"; }
+
+if [ -d "$APP_DEST" ]; then
+    chown -R root:admin "$APP_DEST" 2>/dev/null || true
+    chmod -R a+X "$APP_DEST" 2>/dev/null || true
+    xattr -dr com.apple.quarantine "$APP_DEST" 2>/dev/null || true
+    log "Aplikasi siap di $APP_DEST"
+else
+    log "WARNING: $APP_DEST not found"
+fi
+
+mkdir -p "$FUSE_T_DIR/bin" "$LOCAL_LIB_DIR" "$LOCAL_BIN_DIR" 2>/dev/null || true
+
+# Symlink the fuse-t server at the standard location libfuse-t looks up.
+ln -sf "$FUSE_T_DIR/bin/go-nfsv4-1.0.49" "$FUSE_T_DIR/bin/go-nfsv4" 2>/dev/null || true
+[ -e "$LOCAL_BIN_DIR/go-nfsv4" ] || ln -s "$FUSE_T_DIR/bin/go-nfsv4-1.0.49" "$LOCAL_BIN_DIR/go-nfsv4" 2>/dev/null || true
+
+# libfuse.2.dylib is the name older Homebrew ntfs-3g builds look for.
+# Never overwrite a real macFUSE library if the user already has one.
+[ -e "$LOCAL_LIB_DIR/libfuse.2.dylib" ] || ln -s libfuse-t.dylib "$LOCAL_LIB_DIR/libfuse.2.dylib" 2>/dev/null || true
+[ -e "$LOCAL_LIB_DIR/libfuse.dylib" ] || ln -s libfuse-t.dylib "$LOCAL_LIB_DIR/libfuse.dylib" 2>/dev/null || true
+
+# Re-register the app with LaunchServices so it shows in Spotlight/Launchpad.
+LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+[ -x "$LSREGISTER" ] && [ -d "$APP_DEST" ] && "$LSREGISTER" -f "$APP_DEST" 2>/dev/null || true
+
+log "Done."
+exit 0
